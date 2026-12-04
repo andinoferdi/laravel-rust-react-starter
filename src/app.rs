@@ -22,6 +22,9 @@ pub fn configure() -> ApplicationBuilder {
                 .health("/up");
         })
         .with_middleware(|middleware, _| {
+            // Vercel sits in front of the container and overwrites X-Forwarded-For...
+            middleware.trust_proxies(["*"]);
+
             middleware.web(|web| {
                 web.append(inertia::middleware(HandleInertiaRequests))
                     .append(example_middleware);
